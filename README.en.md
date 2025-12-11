@@ -11,7 +11,7 @@
 
 ### Overview
 
-`dirauto` is a smart environment management tool that automatically loads and unloads environment variables based on your current directory. Each project can have its own isolated environment configuration without manual setup.
+`dirauto` is a smart environment management tool that automatically loads and unloads environment variables based on your current directory, and can execute custom scripts through hooks. Each project can have its own isolated environment configuration and automation scripts without manual setup.
 
 ### Features
 
@@ -19,6 +19,9 @@
 -  **Project Isolation**: Each project has independent configuration
 -  **Fast Performance**: Built with Rust for optimal speed
 -  **Simple Config**: Uses TOML format, easy to understand
+
+### Demonstration
+[![asciicast](https://asciinema.org/a/TsLKgDzdmI0cGvwYm7dDSEIuf.svg)](https://asciinema.org/a/TsLKgDzdmI0cGvwYm7dDSEIuf)
 
 ### Quick Start
 
