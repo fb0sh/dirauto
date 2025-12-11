@@ -23,12 +23,14 @@ _dirauto_hook() {{
     
     # 只在目录变化时触发
     if [[ "$DIRAUTO_OLD_PWD" != "$new_pwd" ]]; then
-        # 如果之前有配置，先清理
-        if [[ -n "$DIRAUTO_OLD_PWD" ]] && [[ -f "$DIRAUTO_OLD_PWD/.dirauto.toml" ]]; then
+        # 如果之前有配置，总是先清理（触发 on_leave）
+        if [[ -n "$DIRAUTO_OLD_PWD" ]]; then
+            export DIRAUTO_OLD_DIR="$DIRAUTO_OLD_PWD"
             eval "$(dirauto unload)"
+            unset DIRAUTO_OLD_DIR
         fi
         
-        # 如果当前目录有配置，加载
+        # 如果当前目录有配置，加载（触发 on_enter）
         if [[ -f ".dirauto.toml" ]]; then
             eval "$(dirauto load)"
         fi
@@ -81,19 +83,33 @@ _dirauto_hook
     }
 
     fn gen_unload_script(&self) -> Result<String> {
-        let config_manager = crate::config::ConfigManager::new();
         let mut unload_commands = Vec::new();
 
-        if let Some(config) = config_manager.load_config()? {
-            // 添加 leave actions
-            let action_commands = self.on_actions(ActionType::OnLeave)?;
-            unload_commands.extend(action_commands);
+        // 如果设置了 DIRAUTO_OLD_DIR，从旧目录加载配置
+        let old_dir = std::env::var("DIRAUTO_OLD_DIR").ok();
+        if let Some(ref old_dir_path) = old_dir {
+            let config_path = std::path::Path::new(old_dir_path).join(".dirauto.toml");
+            if config_path.exists() {
+                // 临时切换到旧目录来加载配置
+                let current_dir = std::env::current_dir()?;
+                std::env::set_current_dir(old_dir_path)?;
 
-            // 添加环境变量清理命令
-            if let Some(env_vars) = &config.env {
-                for key in env_vars.keys() {
-                    unload_commands.push(format!("unset {}", key));
+                let config_manager = crate::config::ConfigManager::new();
+                if let Some(config) = config_manager.load_config()? {
+                    // 添加 leave actions
+                    let action_commands = self.on_actions(ActionType::OnLeave)?;
+                    unload_commands.extend(action_commands);
+
+                    // 添加环境变量清理命令
+                    if let Some(env_vars) = &config.env {
+                        for key in env_vars.keys() {
+                            unload_commands.push(format!("unset {}", key));
+                        }
+                    }
                 }
+
+                // 切换回当前目录
+                std::env::set_current_dir(current_dir)?;
             }
         }
 
