@@ -1,7 +1,7 @@
 use crate::hooks::Config;
 use anyhow::{Context, Result};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// 配置管理器
 pub struct ConfigManager;
@@ -23,18 +23,14 @@ impl ConfigManager {
             let config: Config = toml::from_str(&content)
                 .with_context(|| format!("Failed to parse config file: {:?}", path))?;
 
-            self.config = Some(config.clone());
-            self.current_dir = path.parent().unwrap_or(&Path::new("/")).to_path_buf();
-
             Ok(Some(config))
         } else {
-            self.config = None;
             Ok(None)
         }
     }
 
     /// 查找配置文件（从当前目录向上递归）
-    fn find_config_file(&self) -> Result<Option<PathBuf>> {
+    pub fn find_config_file(&self) -> Result<Option<PathBuf>> {
         let current_dir = std::env::current_dir()?;
         let mut dir = current_dir.as_path();
 
@@ -53,10 +49,5 @@ impl ConfigManager {
         }
 
         Ok(None)
-    }
-
-    /// 获取配置文件所在目录
-    pub fn get_config_dir(&self) -> &Path {
-        &self.current_dir
     }
 }

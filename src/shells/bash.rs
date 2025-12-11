@@ -53,7 +53,7 @@ _dirauto_hook
     }
 
     fn gen_load_script(&self) -> Result<String> {
-        let mut config_manager = crate::config::ConfigManager::new();
+        let config_manager = crate::config::ConfigManager::new();
         let mut all_commands = Vec::new();
 
         if let Some(config) = config_manager.load_config()? {
@@ -81,7 +81,7 @@ _dirauto_hook
     }
 
     fn gen_unload_script(&self) -> Result<String> {
-        let mut config_manager = crate::config::ConfigManager::new();
+        let config_manager = crate::config::ConfigManager::new();
         let mut unload_commands = Vec::new();
 
         if let Some(config) = config_manager.load_config()? {
@@ -103,7 +103,7 @@ _dirauto_hook
         Ok(unload_commands.join("; "))
     }
 
-    fn shell_name(&self) -> &'static str {
-        "bash"
+    fn shell_meta(&self) -> (&'static str, &'static str) {
+        ("bash", "Bourne Again Shell")
     }
 }

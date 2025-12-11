@@ -26,4 +26,9 @@ impl HookStrategyFactory {
             _ => panic!("Unsupported shell type: {}", shell_type),
         }
     }
+
+    /// 获取所有支持的 shell 类型
+    pub fn get_supported_shells() -> Vec<(&'static str, &'static str)> {
+        vec![BashStrategy.shell_meta()]
+    }
 }

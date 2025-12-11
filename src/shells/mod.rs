@@ -1,4 +1,3 @@
-use crate::hooks::Config;
 use anyhow::Result;
 use std::collections::HashMap;
 
@@ -26,7 +25,7 @@ pub trait ShellStrategy: Send + Sync {
 
     /// 处理 actions（on_enter 或 on_leave）- 默认实现
     fn on_actions(&self, action_type: ActionType) -> Result<Vec<String>> {
-        let mut config_manager = crate::config::ConfigManager::new();
+        let config_manager = crate::config::ConfigManager::new();
         let mut commands = Vec::new();
 
         if let Some(config) = config_manager.load_config()? {
@@ -47,6 +46,6 @@ pub trait ShellStrategy: Send + Sync {
         Ok(commands)
     }
 
-    /// 获取 shell 名称
-    fn shell_name(&self) -> &'static str;
+    /// 获取 shell 元信息 (名称, 描述)
+    fn shell_meta(&self) -> (&'static str, &'static str);
 }
