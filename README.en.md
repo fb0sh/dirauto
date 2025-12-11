@@ -1,6 +1,10 @@
-# dirauto / 目录自动化
+# dirauto
 
 *智能环境管理工具 | Smart Environment Management Tool*
+
+[![Crates.io](https://img.shields.io/crates/v/dirauto.svg)](https://crates.io/crates/dirauto)
+[![Rust](https://img.shields.io/badge/rust-1.91+-orange.svg)](https://www.rust-lang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 [English](./README.en.md) | [中文](./README.md)
 
