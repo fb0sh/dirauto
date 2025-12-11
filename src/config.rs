@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-/// Action 类型
 #[derive(Debug, Clone)]
 pub enum ActionType {
     OnEnter,
@@ -16,18 +15,15 @@ pub struct Actions {
     pub on_leave: Option<Vec<String>>,
 }
 
-/// 配置结构
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct Config {
     pub env: Option<HashMap<String, String>>,
     pub actions: Option<Actions>,
 }
 
-/// 配置管理器
 pub struct ConfigManager;
 
 impl ConfigManager {
-    /// 创建新的配置管理器
     pub fn new() -> Self {
         Self
     }
@@ -49,7 +45,7 @@ impl ConfigManager {
         }
     }
 
-    /// 查找配置文件（从当前目录向上递归）
+    /// 查找配置文件 从当前目录向上递归
     pub fn find_config_file(&self) -> Result<Option<PathBuf>> {
         let current_dir = std::env::current_dir()?;
         let mut dir = current_dir.as_path();

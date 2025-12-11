@@ -51,12 +51,12 @@ pub fn generate_hook_script(shell: Option<String>) -> Result<()> {
         Some(shell_type) => {
             let strategy = HookStrategyFactory::create_strategy(&shell_type);
 
-            // 创建包含内置环境变量的映射
+            // 内置环境变量
             let mut env_vars = HashMap::new();
             env_vars.insert("DIRAUTO_VERSION".to_string(), DIRAUTO_VERSION.to_string());
             env_vars.insert("DIRAUTO_SHELL_TYPE".to_string(), shell_type.clone());
 
-            let script = strategy.gen_hook_script(&env_vars)?;
+            let script = strategy.gen_shell_hook_script(&env_vars)?;
             println!("{}", script);
         }
         None => {
@@ -81,7 +81,7 @@ pub fn generate_hook_script(shell: Option<String>) -> Result<()> {
     Ok(())
 }
 
-/// 加载环境变量（用于 hook）
+/// 加载环境变量
 pub fn load_environment() -> Result<()> {
     // 从环境变量获取 shell 类型，默认为 bash
     let shell_type = std::env::var("DIRAUTO_SHELL_TYPE").unwrap_or_else(|_| "bash".to_string());
@@ -93,9 +93,8 @@ pub fn load_environment() -> Result<()> {
     Ok(())
 }
 
-/// 卸载环境变量（用于 hook）
+/// 卸载环境变量
 pub fn unload_environment() -> Result<()> {
-    // 从环境变量获取 shell 类型，默认为 bash
     let shell_type = std::env::var("DIRAUTO_SHELL_TYPE").unwrap_or_else(|_| "bash".to_string());
     let strategy = HookStrategyFactory::create_strategy(&shell_type);
 

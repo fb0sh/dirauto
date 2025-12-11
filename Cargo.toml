@@ -1,6 +1,6 @@
 [package]
 name = "dirauto"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 authors = ["fb0sh <fb0sh@outlook.com>"]
 description = "A direnv-like tool with strategy pattern for shell hooks"
