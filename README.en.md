@@ -56,16 +56,41 @@ dirauto init
 This creates a `.dirauto.toml` file. Edit it to configure your environment:
 
 ```toml
+# Dirauto configuration file
+# Environment variables to set when entering this directory
 [env]
-DATABASE_URL = "postgresql://localhost/myapp"
-API_KEY = "your-api-key"
+DIRAUTO_VAR = "dirauto initialized successfully"
 
+# Actions to perform when entering/leaving this directory
 [actions]
-on_enter = ["echo 'Entering project directory'"]
-on_leave = ["echo 'Leaving project directory'"]
+on_enter = [
+    "echo 'Entering project directory'",
+#     "source .venv/bin/activate"
+]
+
+on_leave = [
+    "echo 'Leaving project directory'",
+#     "deactivate"
+]
 ```
 
-#### 4. Done!
+#### 4. Verify Configuration
+
+Reload your shell configuration or restart your terminal, then verify dirauto is working:
+
+```bash
+# Check environment variables
+env | grep 'DIRAUTO'
+```
+
+You should see similar output:
+```bash
+DIRAUTO_VERSION=1.0.0
+DIRAUTO_OLD_PWD=/home/yourusername
+DIRAUTO_SHELL_TYPE=bash
+```
+
+#### 5. Done!
 
 Now switch to your project directory and the environment will load automatically. When you leave, it will clean up automatically.
 

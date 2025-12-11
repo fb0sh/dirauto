@@ -57,16 +57,41 @@ dirauto init
 这会创建一个 `.dirauto.toml` 文件，编辑它来配置你的环境：
 
 ```toml
+# Dirauto configuration file
+# Environment variables to set when entering this directory
 [env]
-DATABASE_URL = "postgresql://localhost/myapp"
-API_KEY = "your-api-key"
+DIRAUTO_VAR = "dirauto initialized successfully"
 
+# Actions to perform when entering/leaving this directory
 [actions]
-on_enter = ["echo '进入项目目录'"]
-on_leave = ["echo '离开项目目录'"]
+on_enter = [
+    "echo 'Entering project directory'",
+#     "source .venv/bin/activate"
+]
+
+on_leave = [
+    "echo 'Leaving project directory'",
+#     "deactivate"
+]
 ```
 
-#### 4. 完成！
+#### 4. 验证配置
+
+重新加载你的 shell 配置或重启终端，然后验证 dirauto 是否正常工作：
+
+```bash
+# 检查环境变量
+env | grep 'DIRAUTO'
+```
+
+你应该能看到类似输出：
+```bash
+DIRAUTO_VERSION=1.0.0
+DIRAUTO_OLD_PWD=/home/yourusername
+DIRAUTO_SHELL_TYPE=bash
+```
+
+#### 5. 完成！
 
 现在切换到项目目录，环境会自动加载。离开目录时，环境会自动清理。
 
