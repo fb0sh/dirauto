@@ -1,7 +1,27 @@
-use crate::hooks::Config;
 use anyhow::{Context, Result};
+use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+
+/// Action 类型
+#[derive(Debug, Clone)]
+pub enum ActionType {
+    OnEnter,
+    OnLeave,
+}
+
+#[derive(Debug, serde::Deserialize, Clone)]
+pub struct Actions {
+    pub on_enter: Option<Vec<String>>,
+    pub on_leave: Option<Vec<String>>,
+}
+
+/// 配置结构
+#[derive(Debug, serde::Deserialize, Clone)]
+pub struct Config {
+    pub env: Option<HashMap<String, String>>,
+    pub actions: Option<Actions>,
+}
 
 /// 配置管理器
 pub struct ConfigManager;

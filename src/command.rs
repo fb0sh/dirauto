@@ -1,10 +1,49 @@
 use anyhow::Result;
 use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
 
 use crate::config::ConfigManager;
 use crate::hooks::HookStrategyFactory;
 
 const DIRAUTO_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// 初始化配置文件
+pub fn init_config() -> Result<()> {
+    let config_path = PathBuf::from(".dirauto.toml");
+
+    if config_path.exists() {
+        println!(
+            "Configuration file already exists: {}",
+            config_path.display()
+        );
+        return Ok(());
+    }
+
+    let default_config = r#"# Dirauto configuration file
+# Environment variables to set when entering this directory
+[env]
+DIRAUTO_VAR = "dirauto initialized successfully"
+
+# Actions to perform when entering/leaving this directory
+[actions]
+on_enter = [
+    "echo 'Entering project directory'",
+#     "source .venv/bin/activate"
+]
+
+on_leave = [
+    "echo 'Leaving project directory'",
+#     "deactivate"
+]
+"#;
+
+    fs::write(&config_path, default_config)?;
+    println!("Created configuration file: {}", config_path.display());
+    println!("Edit the file to configure your environment variables and actions.");
+
+    Ok(())
+}
 
 /// 生成 shell hook 脚本
 pub fn generate_hook_script(shell: Option<String>) -> Result<()> {

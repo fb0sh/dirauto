@@ -1,248 +1,81 @@
-# dirauto
+# dirauto / 目录自动化
 
-*unclutter your shell environment with strategy pattern*
+*智能环境管理工具 | Smart Environment Management Tool*
 
-Built with Rust | Strategy Pattern Design | TOML Configuration
+[English](./README.en.md) | [中文](./README.md)
 
-`dirauto` is an extension for your shell. It augments existing shells with a new feature that can load and unload environment variables depending on the current directory using a flexible strategy pattern architecture.
+---
 
-## Use cases
+### 简介
 
-- Load 12factor apps environment variables
-- Create per-project isolated development environments  
-- Load secrets for deployment
-- Automate project setup and teardown tasks
+`dirauto` 是一个智能的环境管理工具，可以根据你所在的目录自动加载和卸载环境变量。每个项目可以有自己独立的环境配置，无需手动设置。
 
-## How it works
+### 特性
 
-Before each prompt, dirauto checks for the existence of a `.dirauto.toml` file in the current and parent directories. If the file exists, it is loaded and all exported variables are then made available to the current shell. It also supports custom actions when entering or leaving directories.
+-  **自动切换**：进入目录时自动加载环境，离开时自动清理
+-  **项目隔离**：每个项目独立配置，互不干扰  
+-  **快速响应**：Rust 编写，性能卓越
+-  **简单配置**：使用 TOML 格式，通俗易懂
 
-It supports hooks for multiple shells through a strategy pattern. This allows project-specific environment variables without cluttering the `~/.profile` file.
+### 快速开始
 
-Because dirauto is compiled into a single static executable, it is fast enough to be unnoticeable on each prompt. It is also language-agnostic and can be used to build solutions similar to rbenv, pyenv and phpenv.
-
-## Getting Started
-
-### Prerequisites
-
-- Unix-like operating system (macOS, Linux, ...)
-- A supported shell (bash, zsh)
-- Rust toolchain (for building from source)
-
-### Basic Installation
+#### 1. 安装
 
 ```bash
-# Install from source
+# 从源码安装
 cargo install dirauto
 
-# Or build locally
+# 或本地构建
 git clone https://github.com/fb0sh/dirauto
 cd dirauto
 cargo build --release
 ```
 
-### Hook dirauto into your shell
-
-First, check available shell types:
+#### 2. 配置 Shell
 
 ```bash
-dirauto hook
-```
-
-Then hook it into your shell configuration:
-
-**For Bash (~/.bashrc):**
-```bash
+# Bash
 eval "$(dirauto hook --shell bash)"
-```
 
-**For Zsh (~/.zshrc):**
-```bash
+# Zsh  
 eval "$(dirauto hook --shell zsh)"
 ```
 
-Now restart your shell.
+把上述命令添加到你的 `~/.bashrc` 或 `~/.zshrc` 文件中。
 
-## Quick demo
-
-To follow along in your shell once dirauto is installed.
+#### 3. 创建配置
 
 ```bash
-# Create a new folder for demo purposes.
-$ mkdir ~/my-project
-$ cd ~/my-project
-
-# Show that the FOO environment variable is not loaded.
-$ echo ${FOO-nope}
-nope
-
-# Create a new .dirauto.toml. This file is TOML configuration that is going to be loaded by dirauto.
-$ cat > .dirauto.toml << EOF
-[env]
-FOO = "foo"
-
-[actions]
-on_enter = ["echo 'Entering project'"]
-on_leave = ["echo 'Leaving project'"]
-EOF
-
-# Register the directory configuration
-$ dirauto register
-Executing: echo 'Entering project'
-echo 'Directory registered: /home/user/my-project'
-
-# Show that the FOO environment variable is loaded.
-$ echo ${FOO-nope}
-foo
-
-# Exit the project
-$ cd ..
-$ dirauto unregister
-Executing: echo 'Leaving project'
-echo 'Directory unregistered: /home/user'
-
-# And now FOO is unset again
-$ echo ${FOO-nope}
-nope
+# 在项目目录创建配置文件
+dirauto init
 ```
 
-## Configuration
-
-### Environment variables
-
-In the `[env]` section define environment variables to set:
+这会创建一个 `.dirauto.toml` 文件，编辑它来配置你的环境：
 
 ```toml
 [env]
 DATABASE_URL = "postgresql://localhost/myapp"
 API_KEY = "your-api-key"
-DEBUG = "true"
-NODE_ENV = "development"
-```
 
-### Actions
-
-In the `[actions]` section define commands to execute when entering or leaving directories:
-
-```toml
 [actions]
-on_enter = [
-    "echo 'Starting development environment'",
-    "docker-compose up -d",
-    "npm install",
-]
-
-on_leave = [
-    "echo 'Cleaning up development environment'",
-    "docker-compose down",
-]
+on_enter = ["echo '进入项目目录'"]
+on_leave = ["echo '离开项目目录'"]
 ```
 
-## Command Line Interface
+#### 4. 完成！
 
-```bash
-# Show supported shell types
-dirauto hook
+现在切换到项目目录，环境会自动加载。离开目录时，环境会自动清理。
 
-# Generate shell-specific hook script
-dirauto hook --shell bash
-dirauto hook --shell zsh
+### 命令说明
 
-# Register current directory configuration
-dirauto register
+- `dirauto init` - 创建配置文件
+- `dirauto hook --shell <bash|zsh>` - 生成 Shell 钩子
+- `dirauto status` - 查看当前配置状态
 
-# Unregister current directory configuration  
-dirauto unregister
+---
 
-# Show current configuration status
-dirauto status
 
-# Watch for directory changes
-dirauto watch --shell bash
-
-# Use polling mode (for certain filesystems)
-dirauto watch --shell bash --polling --interval 1000
-```
-
-## Architecture
-
-### Strategy Pattern Design
-
-Dirauto uses a strategy pattern to support multiple shells with clean separation of concerns:
-
-```rust
-pub trait ShellStrategy: Send + Sync {
-    fn on_enter(&self, config: &Config, env: &mut HashMap<String, String>) -> Result<()>;
-    fn on_leave(&self, config: &Config, env: &mut HashMap<String, String>) -> Result<()>;
-    fn generate_commands(&self, env: &HashMap<String, String>) -> Result<Vec<String>>;
-    fn generate_hook_script(&self) -> Result<String>;
-    fn shell_name(&self) -> &'static str;
-}
-```
-
-### Module Structure
-
-- `shells/`: Shell strategy implementations
-  - `mod.rs`: Shell strategy interface definition
-  - `bash.rs`: Bash shell strategy
-  - `zsh.rs`: Zsh shell strategy
-- `hooks.rs`: Configuration structures and strategy factory
-- `config.rs`: Configuration file parsing and management
-- `watcher.rs`: Directory change monitoring
-- `main.rs`: Main program and CLI interface
-
-### Shell Hook Script Generation
-
-Each shell strategy generates its own hook script:
-- Bash uses `PROMPT_COMMAND`
-- Zsh uses `chpwd` hook
-
-## Comparison with direnv
-
-1. **Strategy Pattern**: Clean architecture supporting multiple shells, easy to extend
-2. **TOML Configuration**: More readable and structured than shell scripts
-3. **Action System**: Supports custom enter/leave actions beyond environment variables
-4. **Rust Implementation**: Memory safe and better performance
-5. **Monitoring Options**: Supports both filesystem events and polling
-
-## Development
-
-```bash
-# Check code
-cargo check
-
-# Run tests
-cargo test
-
-# Build release version
-cargo build --release
-
-# Install locally
-cargo install --path .
-```
-
-## Contributing
-
-Bug reports, contributions and forks are welcome. All bugs or other forms of discussion happen on [GitHub Issues](http://github.com/fb0sh/dirauto/issues).
-
-## Testing
-
-To run our tests:
-
-```bash
-cargo test
-```
-
-## Related Projects
-
-Here is a list of other projects in the same design space:
-
-- [direnv](https://github.com/direnv/direnv) - The original environment switcher
-- [autoenv](https://github.com/hyperupcall/autoenv) - Older, popular, and lightweight
-- [zsh-autoenv](https://github.com/Tarrasch/zsh-autoenv) - Feature-rich mixture of autoenv and smartcd (Zsh-only)
-- [shadowenv](https://github.com/Shopify/shadowenv) - Uses s-expressions to define environment changes
-- [mise](https://github.com/jdx/mise) - direnv, make and asdf all in one tool
 
 ## License
 
-MIT License - Copyright (C) 2025 @fb0sh and contributors
+MIT

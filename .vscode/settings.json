@@ -1,6 +1,7 @@
 {
     "cSpell.words": [
         "dirauto",
-        "direnv"
+        "direnv",
+        "serde"
     ]
 }

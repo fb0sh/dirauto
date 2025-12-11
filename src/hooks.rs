@@ -1,18 +1,3 @@
-use std::collections::HashMap;
-
-/// 配置结构
-#[derive(Debug, serde::Deserialize, Clone)]
-pub struct Config {
-    pub env: Option<HashMap<String, String>>,
-    pub actions: Option<Actions>,
-}
-
-#[derive(Debug, serde::Deserialize, Clone)]
-pub struct Actions {
-    pub on_enter: Option<Vec<String>>,
-    pub on_leave: Option<Vec<String>>,
-}
-
 // 重新导出 shell 策略
 pub use crate::shells::{BashStrategy, ShellStrategy};
 

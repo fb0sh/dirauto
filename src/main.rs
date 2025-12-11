@@ -6,8 +6,6 @@ mod config;
 mod hooks;
 mod shells;
 
-use command::{generate_hook_script, load_environment, show_status, unload_environment};
-
 #[derive(Parser)]
 #[command(name = "dirauto")]
 #[command(about = "A direnv-like tool with strategy pattern for shell hooks")]
@@ -18,6 +16,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Initialize .dirauto.toml in current directory
+    Init,
     /// Hook into the current shell
     Hook {
         /// Shell type (bash, zsh, etc.)
@@ -36,17 +36,20 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
+        Commands::Init => {
+            command::init_config()?;
+        }
         Commands::Hook { shell } => {
-            generate_hook_script(shell)?;
+            command::generate_hook_script(shell)?;
         }
         Commands::Load => {
-            load_environment()?;
+            command::load_environment()?;
         }
         Commands::Unload => {
-            unload_environment()?;
+            command::unload_environment()?;
         }
         Commands::Status => {
-            show_status()?;
+            command::show_status()?;
         }
     }
 

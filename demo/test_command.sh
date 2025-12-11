@@ -1,1 +1,1 @@
-export TEST_VAR="test123"
+echo "This message is from the source scripts"

@@ -1,16 +1,9 @@
+use crate::config::ActionType;
 use anyhow::Result;
 use std::collections::HashMap;
-
 pub mod bash;
 
 pub use bash::BashStrategy;
-
-/// Action 类型
-#[derive(Debug, Clone)]
-pub enum ActionType {
-    OnEnter,
-    OnLeave,
-}
 
 /// Shell 策略接口
 pub trait ShellStrategy: Send + Sync {
