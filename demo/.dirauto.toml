@@ -1,0 +1,12 @@
+[env]
+FOO = "hello from dirauto"
+PROJECT_NAME = "demo-project"
+
+[actions]
+on_enter = [
+    "echo '🚀 Entering demo project'",
+    "echo 'Environment loaded successfully'",
+    "source ./test_command.sh",
+]
+
+on_leave = ["echo '👋 Leaving demo project'", "echo 'Environment cleaned up'"]

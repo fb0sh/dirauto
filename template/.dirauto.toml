@@ -1,0 +1,17 @@
+
+[env]
+
+
+[actions]
+on_enter = [
+    "echo 'Entering the shell'",
+    "echo 'This is a test'",
+    "echo 'This is another test'",
+]
+
+
+on_leave = [
+    "echo 'Leaving the shell'",
+    "echo 'This is a test'",
+    "echo 'This is another test'",
+]
